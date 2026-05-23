@@ -88,13 +88,20 @@ These generated files are ignored in version control so the repository stays cle
 
 ## GitHub Actions
 
-The workflow is at [.github/workflows/sim-model-agent.yml](C:/genai/multi-agent/hw-model-dev/.github/workflows/sim-model-agent.yml:1). It supports manual stage selection and PR-driven execution.
+The workflow is at `../.github/workflows/sim-model-agent.yml` in the repository root. GitHub Actions requires workflows to live under the root `.github/workflows/` directory, while the Python project itself stays under `hw-model-dev/`.
+
+Before the workflow can call the OpenAI API, add a repository secret named `OPENAI_API_KEY` in GitHub:
+
+1. Open the repository on GitHub.
+2. Go to `Settings` -> `Secrets and variables` -> `Actions`.
+3. Create a new repository secret named `OPENAI_API_KEY`.
+4. Paste your current key there, then rotate the key you pasted into chat and replace it with the new one in GitHub as well.
 
 Recommended operating model:
 
-1. Run the requirements stage.
+1. Run the `requirements` stage from the Actions tab.
 2. Review and approve the requirements YAML gate.
-3. Run the full stage.
+3. Run the `full` stage after approval.
 
 ## Tests
 
