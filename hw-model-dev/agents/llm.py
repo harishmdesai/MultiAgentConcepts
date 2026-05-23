@@ -104,13 +104,29 @@ class OpenAiPipelineLlmClient(PipelineLlmClient):
         )
 
     def _json_response(self, instructions: str, prompt: str) -> dict[str, Any]:
-        response = self.client.responses.create(
-            model=self.model,
-            instructions=instructions,
-            input=prompt,
-            text={"format": {"type": "json_object"}},
-            max_output_tokens=self.max_output_tokens,
-        )
+        from openai import RateLimitError
+
+        try:
+            response = self.client.responses.create(
+                model=self.model,
+                instructions=instructions,
+                input=prompt,
+                text={"format": {"type": "json_object"}},
+                max_output_tokens=self.max_output_tokens,
+            )
+        except RateLimitError as exc:
+            error_code = _extract_openai_error_code(exc)
+            if error_code == "insufficient_quota":
+                raise RuntimeError(
+                    "OpenAI API quota is exhausted for the configured project key "
+                    f"while calling model '{self.model}'. Add credits or increase the "
+                    "project/monthly spend limit, then retry the workflow."
+                ) from exc
+            raise RuntimeError(
+                "OpenAI API rate limit was reached while calling model "
+                f"'{self.model}'. Wait and retry, or reduce request volume."
+            ) from exc
+
         return json.loads(response.output_text)
 
 
@@ -125,6 +141,19 @@ def build_pipeline_llm_client(task: dict[str, Any]) -> PipelineLlmClient:
         model=llm_cfg["model"],
         max_output_tokens=llm_cfg.get("max_output_tokens", 4000),
     )
+
+
+def _extract_openai_error_code(exc: Exception) -> str | None:
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        error = body.get("error")
+        if isinstance(error, dict):
+            code = error.get("code")
+            if isinstance(code, str):
+                return code
+
+    code = getattr(exc, "code", None)
+    return code if isinstance(code, str) else None
 
 
 def _compact_task_view(task: dict[str, Any]) -> dict[str, Any]:
