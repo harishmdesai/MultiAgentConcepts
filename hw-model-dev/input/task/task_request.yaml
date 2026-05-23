@@ -1,0 +1,63 @@
+task:
+  id: SIM-001
+  title: Hardware Simulation Model Development Request
+  description: Use the provided circuit and support documents to create approved requirements, an implementation design, a Python simulation model, and LLM-reviewed validation outputs.
+
+execution:
+  mode: agentic
+  pipeline_stage: auto
+  target_language: python
+  allow_generated_changes:
+    - src/sim_model
+    - tests/generated
+    - outputs
+  llm:
+    provider: openai
+    model: gpt-5.2
+    max_output_tokens: 4000
+
+approval:
+  requirements:
+    required: true
+    approval_file: input/approvals/requirements_approval.yaml
+
+inputs:
+  circuit:
+    # Replace this with any supported circuit document for a new request.
+    path: input/circuits/mosfet_switch_circuit.pdf
+    kind: circuit
+  references:
+    # Replace or extend these support documents to match the selected circuit and expected behavior.
+    - path: input/references/reference_document.md
+      kind: reference
+      purpose: system_requirements
+    - path: input/references/settling_time_and_switching_notes.md
+      kind: reference
+      purpose: behavioral_constraints
+
+model:
+  name: TargetCircuitSimulationModel
+  implementation_notes:
+    - The generated model should represent the behavior implied by the selected circuit and support requirements.
+    - The implementation should be suitable for unit testing and future integration into a broader simulation framework.
+    - The model should preserve traceability to approved requirements in comments or metadata where useful.
+
+validation:
+  required_interfaces:
+    - reset
+    - simulate_step
+    - run_sequence
+  objectives:
+    - Verify that the generated model exposes the required simulation interfaces.
+    - Verify that the model behavior aligns with the approved requirements and behavioral constraints.
+    - Verify that time-based, threshold-based, and state-transition expectations from support documents are reflected in generated tests and evaluation.
+
+deliverables:
+  requirements_doc: outputs/requirements/generated_requirements.md
+  requirements_json: outputs/requirements/generated_requirements.json
+  design_doc: outputs/design/generated_design.md
+  validation_report: outputs/reports/validation_report.md
+  final_report: outputs/reports/final_report.md
+  run_summary: outputs/reports/run_summary.json
+  generated_model: src/sim_model/generated_model.py
+  generated_test: tests/generated/test_generated_model.py

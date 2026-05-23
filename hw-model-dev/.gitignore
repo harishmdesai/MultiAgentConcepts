@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+src/sim_model/generated_model.py
+tests/generated/test_generated_model.py
+outputs/logs/orchestrator.log
+outputs/requirements/generated_requirements.md
+outputs/requirements/generated_requirements.json
+outputs/design/generated_design.md
+outputs/reports/validation_report.md
+outputs/reports/final_report.md
+outputs/reports/run_summary.json

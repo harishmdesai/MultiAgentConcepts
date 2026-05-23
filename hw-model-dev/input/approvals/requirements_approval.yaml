@@ -1,0 +1,6 @@
+task_id: SIM-001
+requirements_doc: outputs/requirements/generated_requirements.md
+approved: false
+approved_by: ""
+approved_at: ""
+notes: "Review the requirements document, then set approved to true to allow downstream design and implementation."
